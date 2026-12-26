@@ -30,6 +30,7 @@ async function read(req:Request){
 }
 
 export async function POST(req:Request){
+  if(!await isOwner())return forbidden()
   const payload=schema.safeParse(await read(req))
   if(!payload.success)return error("Vérifiez vos coordonnées, le lieu et la date de votre mariage.")
   const d=payload.data

@@ -2,49 +2,80 @@
 
 <img src="public/ave-mariage.svg" width="300" alt="Ave Maria'ge">
 
-Accompagnement musical pour les mariages à l’église. Les fiancés découvrent les formations, choisissent des pièces et envoient une demande de devis. Le responsable contacte lui-même les artistes et assure le suivi dans son espace de gestion.
+Les couples sélectionnent une formation et des pièces. Le site prépare un e-mail ou permet un appel. Le responsable crée ensuite une fiche dans **Gestion → Nouvelle demande** après avoir recueilli l’accord du couple. Le site ne transmet aucun message automatiquement.
 
-## Démarrage local
+## Développement
 
-Prévoyez Git, Node.js 24 et npm. Dans un terminal, exécutez ces commandes pour préparer le projet et créer une base locale vide.
+Utiliser Node.js 24 et npm. Exécuter la migration locale uniquement sur une base vide.
 
 ```sh
-git clone https://github.com/lpparias2-lgtm/ave-maria-ge.git
-cd ave-maria-ge
 npm run install:ci
 npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_demandes.sql
+npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_demandes.sql
 npm run dev
 ```
 
-Ouvrez [la page d’accueil locale](http://127.0.0.1:5173/). La commande de création de la table `demandes` s’exécute une seule fois par base vide. Pour reprendre le développement, lancez simplement `npm run dev`.
-
-## Repères
-
-| Élément | Emplacement |
-| --- | --- |
-| Accueil, formations, répertoire et questions | [app/site.tsx](app/site.tsx) |
-| Styles et affichage mobile | [app/globals.css](app/globals.css) |
-| Formulaire de demande | [app/enquiry.tsx](app/enquiry.tsx) |
-| Formations et statuts | [lib/mariages.ts](lib/mariages.ts) |
-| Espace de gestion | [app/gestion](app/gestion) |
-| API et schéma de la base | [app/api/demandes](app/api/demandes) et [drizzle](drizzle) |
-| Logo, photographies, polices et prélude | [public](public) |
-
-## Vérifications
+Ouvrir http://127.0.0.1:5173/. Sans jeton Cloudflare Access valide, la gestion reste fermée et toutes les opérations de l’API sont refusées. Tests hors ligne avec une identité fictive, une paire de clés éphémère et une base en mémoire.
 
 ```sh
 node --test tests/demandes.test.mjs
 node node_modules/typescript/bin/tsc --noEmit
-npm run build
 ```
 
-Le test utilise une base SQLite en mémoire et des identités fictives. Il vérifie la réception des demandes, le refus des accès non autorisés, les doublons, les modifications et la suppression.
+## Préparer Cloudflare Workers
 
-## Hébergement et confidentialité
+1. Choisir le domaine du Worker. Dans Cloudflare Zero Trust → Access → Applications, créer **une application auto-hébergée** avec plusieurs chemins sur ce même domaine. Protéger `/gestion`, `/gestion/*`, `/api` et `/api/*`. Utiliser une seule règle Allow restreinte à l’adresse du propriétaire. Ne pas configurer de contournement. Relever le domaine d’équipe et l’AUD de cette application. Éviter la mise en cache des chemins privés.
+2. S’authentifier avec `npx wrangler login`. Créer la base avec `npx wrangler d1 create ave-mariage` sans modifier la configuration source. Pour une base existante, réutiliser son identifiant et vérifier son schéma.
+3. Définir la variable de compilation `D1_DATABASE_ID` dans le terminal ou les paramètres de compilation Cloudflare. Sous PowerShell, utiliser `$env:D1_DATABASE_ID = "identifiant-de-la-base"`. Ne pas déployer avec l’identifiant local composé de zéros.
+4. Construire, initialiser la base distante vide une seule fois puis vérifier le paquet.
 
-L’application utilise React, Vinext et Cloudflare Workers avec une base D1 liée sous le nom `DB`. Le formulaire et l’espace de gestion nécessitent un serveur. Ce dépôt contient les sources et une migration SQL pour une base vide. Les demandes, les notes, le carnet d’adresses et les secrets restent hors du dépôt.
+```sh
+npm run build
+npx wrangler d1 execute DB --remote --config dist/server/wrangler.json --file drizzle/0000_demandes.sql
+npx wrangler deploy --dry-run --config dist/server/wrangler.json
+```
 
-L’accès à `/gestion` est réservé au propriétaire authentifié. En local, l’accès reste fermé par défaut. L’hébergement d’origine fournit l’identité vérifiée et la variable serveur `OWNER_EMAIL`. L’exemple de configuration est volontairement vide. Pour un hébergement autonome, configurez une authentification de confiance côté serveur avant d’activer l’administration. Ne faites jamais confiance à des en-têtes d’identité envoyés directement par le navigateur.
+5. Publier le Worker avec `npx wrangler deploy --config dist/server/wrangler.json`. Les adresses workers.dev et les URL de prévisualisation sont désactivées. Configurer les variables suivantes dans les paramètres du Worker avant de rattacher le domaine personnalisé protégé. Conserver les valeurs hors du dépôt.
 
-Les photographies d’illustration et le prélude pour orgue ont été générés par IA. Les licences de Cormorant Garamond et DM Sans figurent dans [public/fonts](public/fonts).
+| Variable serveur | Valeur |
+| --- | --- |
+| OWNER_EMAIL | Adresse privée du propriétaire autorisé, en secret |
+| ACCESS_ISSUER | Origine HTTPS du domaine d’équipe, sans barre finale, de la forme https://equipe.cloudflareaccess.com |
+| ACCESS_AUD | Audience de l’application Access commune aux deux chemins |
+| PUBLIC_PROFILE | Chaîne JSON avec les seuls contenus destinés à être publiés, décrits ci-dessous |
+
+Le serveur vérifie la signature avec les clés publiques Cloudflare, l’émetteur, l’audience, la validité temporelle, le type et l’identité. Le contrôle est effectué pour chaque opération. [Documentation Cloudflare](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/).
+
+## Informations publiques
+
+Saisir le JSON directement dans Cloudflare. Remplacer les exemples et omettre les champs indisponibles. Ne jamais y placer de secret. Les contenus de cette variable sont visibles par tous les visiteurs.
+
+```json
+{
+  "email": "contact@example.org",
+  "phone": "+00000000000",
+  "firstName": "Prénom",
+  "publisher": "Identité, forme juridique, adresse, immatriculation, capital et TVA selon le statut",
+  "director": "Responsable de publication",
+  "host": "Raison sociale, adresse et téléphone de l’hébergeur",
+  "retention": "Durée validée et point de départ",
+  "portrait": {"url":"https://example.org/portrait.jpg","credit":"Auteur","alt":"Portrait"},
+  "hero": {"url":"https://example.org/nef.jpg","credit":"Auteur","alt":"Chœur dans la nef"},
+  "formations": [
+    {"url":"https://example.org/orgue.jpg","credit":"Auteur","alt":"Orgue"},
+    {"url":"https://example.org/choeur.jpg","credit":"Auteur","alt":"Chœur"},
+    {"url":"https://example.org/violon.jpg","credit":"Auteur","alt":"Violon"}
+  ],
+  "partners": [{"name":"Photographe","url":"https://example.org/"}]
+}
+```
+
+Les photos doivent être autorisées et hébergées hors GitHub en HTTPS. Les trois photos de formations sont ordonnées comme sur la page. Les crédits figurent dans le pied de page et sous le portrait. Les illustrations générées restent en place sans photos de remplacement. Un profil invalide désactive son affichage. Vérifier les liens et crédits après chaque changement.
+
+## Avant lancement
+
+- Confirmer les mentions de l’éditeur selon son statut, les modalités d’effacement et la durée de conservation. La proposition par défaut est de douze mois après le dernier échange ou la prestation. Organiser la suppression manuelle des fiches et e-mails arrivés à échéance. Aucune purge automatique.
+- Vérifier en navigation privée que la page publique reste accessible et que les chemins privés exigent Access. Avec le compte propriétaire, tester la création et la suppression d’une fiche fictive. Vérifier l’adresse et le contenu du brouillon d’e-mail.
+- Le jour du lancement uniquement, retirer la directive robots dans `app/layout.tsx` et reconstruire. Laisser celle de `app/gestion/page.tsx` en place.
+
+Les licences des polices figurent dans [public/fonts](public/fonts).

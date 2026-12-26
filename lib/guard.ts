@@ -1,8 +1,28 @@
-import { env } from "cloudflare:workers"
-import { getChatGPTUser } from "../app/chatgpt-auth"
+import {env} from "cloudflare:workers"
+import {headers} from "next/headers"
+import {createRemoteJWKSet,jwtVerify} from "jose"
+
+let keys: ReturnType<typeof createRemoteJWKSet> | undefined
+let issuerKey = ""
 
 export async function isOwner(){
-  const user = await getChatGPTUser()
-  const address = env.OWNER_EMAIL?.trim().toLowerCase()
-  return Boolean(address && user?.userId && user.email.trim().toLowerCase() === address)
+  try {
+    const issuer=env.ACCESS_ISSUER?.trim()
+    const audience=env.ACCESS_AUD?.trim()
+    const owner=env.OWNER_EMAIL?.trim().toLowerCase()
+    const token=(await headers()).get("cf-access-jwt-assertion")
+    if(!issuer || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer) ||
+       !audience || !owner || !token) return false
+    if(!keys || issuerKey!==issuer){
+      keys=createRemoteJWKSet(new URL("/cdn-cgi/access/certs",issuer))
+      issuerKey=issuer
+    }
+    const {payload}=await jwtVerify(token,keys,{
+      algorithms:["RS256"],issuer,audience,requiredClaims:["exp","iat","sub","email"]
+    })
+    return payload.type==="app" && !!payload.sub && typeof payload.email==="string" &&
+      payload.email.trim().toLowerCase()===owner
+  } catch {
+    return false
+  }
 }

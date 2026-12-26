@@ -2,7 +2,7 @@
 import {useEffect, useRef, useState} from "react"
 import { Menu, X, CalendarDays, Play, Pause, Plus, Check, Mail, Music2, MessagesSquare, UsersRound, BookOpen, RotateCcw } from "lucide-react"
 import {formations,ensembles} from "@/lib/mariages"
-import Enquiry from "./enquiry"
+import type {Profile} from "./page"
 
 const links=[["formations","Les formations"],["demarche","Ma démarche"],["repertoire","Le répertoire"],["questions","Questions fréquentes"]]
 const moments=[
@@ -56,14 +56,18 @@ function Listen(){
     </div>}
   </div>
 }
-export default function Home(){
-  const [open,setOpen]=useState(false),[menu,setMenu]=useState(false)
+export default function Home({profile:p}:{profile:Profile}){
+  const [menu,setMenu]=useState(false)
   const [moment,setMoment]=useState(0),[pieces,setPieces]=useState<string[]>([])
   const [choice,setChoice]=useState<string>(ensembles[4])
   const [expanded,setExpanded]=useState(-1)
+  const contact=useRef<HTMLDialogElement>(null)
+  const legal=useRef<HTMLDialogElement>(null)
+  const body=["Bonjour,","","Nous préparons notre mariage à l’église.","Formation souhaitée : "+choice,"Pièces souhaitées :",...(pieces.length?pieces:["À définir ensemble"]),"","Date et lieu : ","Merci pour votre retour."].join("\r\n")
+  const mail="mailto:"+p.email+"?subject="+encodeURIComponent("Mariage • "+choice)+"&body="+encodeURIComponent(body)
   const privacy=useRef<HTMLDialogElement>(null)
   const current=moments[moment]
-  const request=(selection?:string)=>{setMenu(false);if(selection)setChoice(selection);setOpen(true)}
+  const request=(selection?:string)=>{setMenu(false);if(selection)setChoice(selection);contact.current?.showModal()}
   useEffect(()=>{
     const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)}
     window.addEventListener("keydown",close)
@@ -77,13 +81,13 @@ export default function Home(){
         <nav id="navigation" aria-label="Navigation principale" className={menu?"shown":""}>
           {links.map(([id,text])=><a key={id} href={"#"+id} onClick={()=>setMenu(false)}>{text}</a>)}
         </nav>
-        <button onClick={()=>request()} className="btn red header-cta" aria-label="Demander un devis"><Mail size={18}/><span>Demander un devis</span></button>
+        <button onClick={()=>request()} className="btn red header-cta" aria-label="Me contacter"><Mail size={18}/><span>Me contacter</span></button>
         <button className="mobile-toggle" aria-label={menu?"Fermer le menu":"Ouvrir le menu"} aria-controls="navigation" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
       </div>
     </header>
     <main id="contenu" onClick={()=>menu&&setMenu(false)}>
       <section className="hero" aria-labelledby="titre">
-        <img className="cover" src="/celebration.webp" width="1774" height="887" fetchPriority="high" alt="Des choristes chantent pendant un mariage à l’église."/>
+        <img className="cover" src={p.hero?.url||"/celebration.webp"} width="1774" height="887" fetchPriority="high" alt={p.hero?.alt||"Des choristes chantent pendant un mariage à l’église."}/>
         <div className="shell hero-body">
           <h1 id="titre">La musique sacrée<br/>pour votre mariage</h1>
           <p>Je réunis pour vous les chanteurs et les musiciens qui accompagneront votre célébration à l’église.</p>
@@ -94,13 +98,17 @@ export default function Home(){
         <Neumes/><h2>Les formations musicales</h2>
         <div className="performers">
           {formations.map((f,i)=><article key={f.title}>
-            <div className="performer-img"><img src="/musiciens.webp" width="2172" height="724" alt={f.image} style={{left:(-i*100)+"%"}}/></div>
+            <div className="performer-img">{p.formations?<img className="real-photo" src={p.formations[i].url} alt={p.formations[i].alt}/>:<img src="/musiciens.webp" width="2172" height="724" alt={f.image} style={{left:(-i*100)+"%"}}/>}</div>
             <h3>{f.title}</h3>
             <p>{f.description}</p>
             <button type="button" className="text-link" onClick={()=>request(f.title)} aria-label={"Choisir la formation "+f.title}>Choisir cette formation</button>
           </article>)}
         </div>
       </section>
+      {p.firstName&&<section className="shell about">
+        {p.portrait&&<figure><img alt={p.portrait.alt} src={p.portrait.url}/><figcaption>Photo © {p.portrait.credit}</figcaption></figure>}
+        <div><h2>Je suis {p.firstName}</h2><p>Je vous accompagne dans le choix des chants et je contacte moi-même les musiciens qui correspondent à votre projet, à votre église et à votre budget.</p></div>
+      </section>}
       <section id="demarche" className="approach sec"><div className="shell halves">
         <div><p className="kicker">Ma démarche</p><h2>Un seul interlocuteur, de la première idée au jour du mariage</h2>
         <button className="btn light" onClick={()=>request()}>Parler de mon projet</button></div>
@@ -108,7 +116,7 @@ export default function Home(){
       </div></section>
       <section id="repertoire" className="shell sec repertoire">
         <Neumes/><h2>Au fil de la célébration</h2>
-        <p className="intro">Explorez quelques idées de répertoire à discuter avec votre paroisse. Vous pouvez les ajouter à votre demande.</p>
+        <p className="intro">Explorez quelques idées de répertoire à discuter avec votre paroisse. Sélectionnez les pièces à joindre à votre e-mail.</p>
         <div className="moments" role="group" aria-label="Moment de la célébration">
           {moments.map((m,i)=><button key={m.name} aria-pressed={i===moment} onClick={()=>setMoment(i)}>{m.name}</button>)}
         </div>
@@ -121,22 +129,43 @@ export default function Home(){
             </button>
           })}</div>
         </div>
-        {pieces.length>0&&<div className="send-chosen"><button className="btn red" onClick={()=>request()}>Préparer ma demande ({pieces.length} {pieces.length>1?"pièces":"pièce"})</button></div>}
+        {pieces.length>0&&<div className="send-chosen"><button className="btn red" onClick={()=>request()}>Me contacter ({pieces.length} {pieces.length>1?"pièces":"pièce"})</button></div>}
       </section>
       <section className="faq sec" id="questions"><div className="shell halves">
         <div><h2>Questions fréquentes</h2><p>Une autre question sur votre célébration ?</p><button className="text-link" onClick={()=>request()}>Écrivez-moi</button></div>
         <div>{questions.map(([q,a],i)=><div className="faq-item" key={q}><h3><button aria-expanded={expanded===i} aria-controls={"faq"+i} onClick={()=>setExpanded(expanded===i?-1:i)}>{q}<Plus size={21}/></button></h3><p id={"faq"+i} hidden={expanded!==i}>{a}</p></div>)}</div>
       </div></section>
+    {p.partners.length>0&&<section className="shell sec repertoire"><h2>Photographes partenaires</h2>{p.partners.map(q=><a key={q.url} className="text-link partner" href={q.url} rel="noreferrer" target="_blank">{q.name}</a>)}</section>}
     </main>
     <footer><div className="shell">
-      <div className="end-links"><a className="brand" href="#accueil"><img width="558" height="128" src="/ave-mariage.svg" alt="Ave Maria'ge, retour à l’accueil"/></a><button onClick={()=>privacy.current?.showModal()}>Confidentialité et crédits</button><button className="btn red" onClick={()=>request()}>Demander un devis</button></div>
+      <div className="end-links"><a className="brand" href="#accueil"><img width="558" height="128" src="/ave-mariage.svg" alt="Ave Maria'ge, retour à l’accueil"/></a><button onClick={()=>legal.current?.showModal()}>Mentions légales</button><button onClick={()=>privacy.current?.showModal()}>Confidentialité et crédits</button><button className="btn red" onClick={()=>request()}>Me contacter</button></div>
     </div></footer>
-    <Enquiry open={open} onClose={()=>setOpen(false)} choice={choice} onChoice={setChoice} pieces={pieces} setPieces={setPieces}/>
+    <dialog className="info-dialog" ref={contact} aria-labelledby="contact-title"><div className="dialog-inner">
+      <button className="close" aria-label="Fermer" onClick={()=>contact.current?.close()}><X/></button>
+      <h2 id="contact-title">Parlons de votre mariage</h2>
+      <p>{choice}</p>{pieces.length>0&&<ul>{pieces.map(x=><li key={x}>{x}</li>)}</ul>}
+      {p.email&&<p><a className="text-link" href={mail}>{p.email}</a></p>}
+      {p.phone&&<p><a className="text-link" href={"tel:"+p.phone.replace(/[^+0-9]/g,"")}>{p.phone}</a></p>}
+      {!p.phone&&!p.email&&<p>Les coordonnées seront disponibles à l’ouverture du service.</p>}
+      <button className="btn red" style={{marginTop:20}} onClick={()=>{contact.current?.close();document.getElementById("repertoire")?.scrollIntoView()}}>Choisir les pièces</button>
+    </div></dialog>
+    <dialog className="info-dialog" ref={legal} aria-labelledby="legal-title"><div className="dialog-inner">
+      <button className="close" aria-label="Fermer" onClick={()=>legal.current?.close()}><X/></button>
+      <h2 id="legal-title">Mentions légales</h2>
+      <p>Éditeur du site Ave Maria'ge — {p.publisher||"Informations en cours de préparation"}</p>
+      <p>Responsable de publication — {p.director||"À préciser avant ouverture"}</p>
+      <p>{p.email} {p.phone}</p>
+      <p>Hébergement — {p.host||"Cloudflare Workers, coordonnées à confirmer"}</p>
+      <p>Les droits sur les photographies restent à leurs auteurs. Pour toute réutilisation, contactez l’éditeur.</p>
+    </div></dialog>
     <dialog className="info-dialog" ref={privacy} aria-labelledby="infos"><div className="dialog-inner">
       <button className="close" aria-label="Fermer" onClick={()=>privacy.current?.close()}><X/></button>
-      <h2 id="infos">Confidentialité et crédits</h2><p>Vos coordonnées et les informations sur votre mariage servent à préparer votre proposition musicale et à vous recontacter. Le formulaire enregistre votre demande dans l’espace de gestion privé d’Ave Maria'ge. Il ne la publie pas et ne l’envoie pas aux musiciens.</p>
-      <p>Pour modifier ou supprimer une demande, utilisez le formulaire avec la même adresse électronique et précisez votre souhait dans le message. Évitez les informations personnelles sur vos invités.</p>
-      <p>Les photographies d’illustration et le prélude pour orgue ont été générés par intelligence artificielle. Ils évoquent des ambiances possibles et ne présentent aucun artiste du carnet d’adresses. Les œuvres du répertoire sont des suggestions de programme.</p>
+      <h2 id="infos">Confidentialité et crédits</h2><p>{p.publisher||"Le responsable d’Ave Maria'ge"} conserve vos coordonnées et les informations nécessaires pour répondre à votre demande et organiser la prestation. Votre sélection reste dans votre navigateur jusqu’à l’envoi de votre e-mail. Seul le responsable saisit ensuite une fiche dans la base Cloudflare D1.</p>
+      <p>Durée de conservation — {p.retention||"Les fiches de demande et échanges sont conservés au maximum douze mois après le dernier échange ou la prestation, puis supprimés."}</p>
+      <p>Pour consulter, rectifier ou faire effacer vos données, écrivez depuis l’adresse utilisée lors du premier contact {p.email?<a href={"mailto:"+p.email+"?subject=Effacement%20des%20donn%C3%A9es"}>à {p.email}</a>:"à l’éditeur du site"}. Indiquez la date du mariage pour identifier votre dossier.</p>
+      <p>Le prélude pour orgue et les images sans crédit sont des illustrations générées par IA.</p>
+      {p.hero&&<p>Accueil © {p.hero.credit}</p>}
+      {p.formations?.map((q,i)=><p key={i}>{formations[i].title} © {q.credit}</p>)}
       <p>Polices sous licence libre <a href="/fonts/cormorant-garamond-OFL.txt">Cormorant Garamond</a> et <a href="/fonts/dm-sans-OFL.txt">DM Sans</a>.</p>
     </div></dialog>
   </>

@@ -1,6 +1,7 @@
 "use client"
 import { useState,useEffect } from "react"
-import {statuts,humanDate,type Demande} from "@/lib/mariages"
+import Enquiry from "../enquiry"
+import {ensembles,statuts,humanDate,type Demande} from "@/lib/mariages"
 import {Mail,RefreshCw,ChevronDown,Copy,Trash2} from "lucide-react"
 
 async function api(method="GET",body?:unknown){
@@ -10,6 +11,7 @@ async function api(method="GET",body?:unknown){
   return data
 }
 export default function Inbox(){
+  const [open,setOpen]=useState(false),[choice,setChoice]=useState<string>(ensembles[4])
   const [leads,setLeads]=useState<Demande[]>([]),[filter,setFilter]=useState("Toutes"),[query,setQuery]=useState("")
   const [loading,setLoading]=useState(true),[error,setError]=useState(""),[focus,setFocus]=useState<string>("")
   const [dirty,setDirty]=useState(false)
@@ -31,12 +33,14 @@ export default function Inbox(){
   const active=match.find(d=>d.id===focus)||match[0]
   return <section className="inbox">
     <p className="kicker">Espace privé</p><h1>Demandes de mariage</h1>
+    <button type="button" className="btn red" style={{marginTop:22}} onClick={()=>{if(!dirty)setOpen(true);else window.alert("Enregistrez vos modifications avant de créer une demande.")}}>Nouvelle demande</button>
+    {open&&<Enquiry open={open} onClose={()=>setOpen(false)} choice={choice} onChoice={setChoice} onCreated={id=>{setQuery("");setFilter("Toutes");setFocus(id);void load()}}/>}
     <div className="filters">
       <input type="search" placeholder="Rechercher un nom, une ville…" aria-label="Rechercher" value={query} onChange={e=>{if(keep()){setDirty(false);setFocus("");setQuery(e.target.value)}}}/>
       <div className="select"><select aria-label="Filtrer par statut" value={filter} onChange={e=>{if(keep()){setDirty(false);setFocus("");setFilter(e.target.value)}}}>{["Toutes",...statuts].map(s=><option key={s}>{s}</option>)}</select><ChevronDown/></div>
       <button className="btn outline" disabled={loading} onClick={load}><RefreshCw size={17}/>Actualiser</button>
     </div>
-    {error?<p role="alert" className="error">{error}</p>:loading?<p>Chargement…</p>:!active?<div className="blank"><h2>{leads.length?"Aucun résultat":"Aucune demande pour le moment"}</h2><p>{leads.length?"Modifiez les filtres pour retrouver un projet.":"Les demandes envoyées depuis le formulaire apparaîtront ici."}</p></div>:
+    {error?<p role="alert" className="error">{error}</p>:loading?<p>Chargement…</p>:!active?<div className="blank"><h2>{leads.length?"Aucun résultat":"Aucune demande pour le moment"}</h2><p>{leads.length?"Modifiez les filtres pour retrouver un projet.":"Cliquez sur « Nouvelle demande » pour enregistrer un premier contact."}</p></div>:
       <div className="inbox-grid">
         <aside aria-label="Demandes reçues">{match.map(d=><button key={d.id} aria-pressed={d===active} onClick={()=>{if(d.id!==active.id&&keep()){setFocus(d.id);setDirty(false)}}}><small>{d.statut}</small><strong>{d.noms}</strong>{d.lieu}<br/>{humanDate(d.date_mariage)}</button>)}</aside>
         <Details key={active.id+"-"+active.revision} d={active} onChange={setDirty} onSave={v=>{
