@@ -1,16 +1,10 @@
 "use client"
 import {useEffect, useRef, useState} from "react"
-import { Menu, X, CalendarDays, Play, Pause, Plus, Mail, Music2, MessagesSquare, UsersRound, BookOpen, RotateCcw } from "lucide-react"
+import { Menu, X, CalendarDays, Play, Pause, Plus, Mail, MessagesSquare, UsersRound, BookOpen, RotateCcw } from "lucide-react"
 import {formations,ensembles} from "@/lib/mariages"
 import type {Profile} from "./page"
 
-const links=[["formations","Les formations"],["demarche","Ma démarche"],["repertoire","Le répertoire"],["questions","Questions fréquentes"]]
-const moments=[
-  {name:"Entrée", title:"Le cortège", intro:"Quand les portes s’ouvrent, une pièce instrumentale laisse à chacun le temps d’avancer dans la nef. Les musiciens ajustent la durée au cortège.",pieces:[["Canon en ré","Johann Pachelbel","Cordes et orgue"],["Marche du Prince de Danemark","Jeremiah Clarke","Trompette et orgue"]]},
-  {name:"Prière à Marie",title:"Auprès de Marie",intro:"Si vous souhaitez confier votre foyer à la Vierge, une voix seule ou un chant de l’assemblée peut accompagner ce moment de recueillement.",pieces:[["Ave Maria","Charles Gounod, sur un prélude de Bach","Voix et orgue"],["Salve Regina","Chant grégorien","Voix à l’unisson"]]},
-  {name:"Communion",title:"La communion",intro:"Lors d’une messe de mariage, un motet peut prolonger le chant de communion. Le chœur ménage aussi un temps de silence.",pieces:[["Ave verum corpus","Wolfgang Amadeus Mozart","Chœur et accompagnement"],["Panis angelicus","César Franck","Voix, orgue et violoncelle"]]},
-  {name:"Sortie",title:"La sortie des mariés",intro:"Après la bénédiction, le plein jeu de l’orgue ou l’éclat d’une trompette peut accompagner vos premiers pas de jeunes mariés.",pieces:[["Toccata de la Symphonie n° 5","Charles-Marie Widor","Grand orgue"],["Prélude du Te Deum","Marc-Antoine Charpentier","Trompette et orgue"]]}
-]
+const links=[["formations","Les formations"],["demarche","Ma démarche"],["questions","Questions fréquentes"]]
 const steps=[
   {icon:MessagesSquare,title:"Vous me racontez votre mariage",desc:"Où aura lieu la célébration ? Qui chantera dans l’assemblée ? Nous partons de vos envies, des possibilités de l’église et de votre budget."},
   {icon:UsersRound,title:"Je réunis les musiciens",desc:"Je contacte personnellement les chanteurs et instrumentistes de mon carnet d’adresses. Je vérifie leurs disponibilités et vous propose une formation avec un devis."},
@@ -58,7 +52,6 @@ function Listen(){
 }
 export default function Home({profile:p}:{profile:Profile}){
   const [menu,setMenu]=useState(false)
-  const [moment,setMoment]=useState(0)
   const [choice,setChoice]=useState<string>(ensembles[4])
   const [expanded,setExpanded]=useState(-1)
   const contact=useRef<HTMLDialogElement>(null)
@@ -66,7 +59,6 @@ export default function Home({profile:p}:{profile:Profile}){
   const body=["Bonjour,","","Nous préparons notre mariage à l’église.","Formation souhaitée : "+choice,"","Date et lieu : ","Merci pour votre retour."].join("\r\n")
   const mail="mailto:"+p.email+"?subject="+encodeURIComponent("Mariage • "+choice)+"&body="+encodeURIComponent(body)
   const privacy=useRef<HTMLDialogElement>(null)
-  const current=moments[moment]
   const request=(selection?:string)=>{setMenu(false);if(selection)setChoice(selection);contact.current?.showModal()}
   useEffect(()=>{
     const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)}
@@ -114,26 +106,11 @@ export default function Home({profile:p}:{profile:Profile}){
         <button className="btn light" onClick={()=>request()}>Parler de mon projet</button></div>
         <div className="steps">{steps.map(({title,desc,icon:Icon})=><div key={title}><Icon className="step-icon" strokeWidth={1.35} size={29}/><div><h3>{title}</h3><p>{desc}</p></div></div>)}</div>
       </div></section>
-      <section id="repertoire" className="shell sec repertoire">
-        <Neumes/><h2>Au fil de la célébration</h2>
-        <p className="intro">Voici quelques exemples de pièces pour chaque moment de la célébration. Nous préparerons le programme ensemble, en lien avec votre paroisse.</p>
-        <div className="moments" role="group" aria-label="Moment de la célébration">
-          {moments.map((m,i)=><button key={m.name} aria-pressed={i===moment} onClick={()=>setMoment(i)}>{m.name}</button>)}
-        </div>
-        <div className="repertoire-detail" aria-live="polite">
-          <div><h3>{current.title}</h3><p>{current.intro}</p></div>
-          <ul className="pieces">{current.pieces.map(([name,author,instr])=>(
-            <li key={name}>
-              <Music2 size={20} aria-hidden/><span><strong>{name}</strong><span>{author}</span><small>{instr}</small></span>
-            </li>
-          ))}</ul>
-        </div>
-      </section>
       <section className="faq sec" id="questions"><div className="shell halves">
         <div><h2>Questions fréquentes</h2><p>Une autre question sur votre célébration ?</p><button className="text-link" onClick={()=>request()}>Écrivez-moi</button></div>
         <div>{questions.map(([q,a],i)=><div className="faq-item" key={q}><h3><button aria-expanded={expanded===i} aria-controls={"faq"+i} onClick={()=>setExpanded(expanded===i?-1:i)}>{q}<Plus size={21}/></button></h3><p id={"faq"+i} hidden={expanded!==i}>{a}</p></div>)}</div>
       </div></section>
-    {p.partners.length>0&&<section className="shell sec repertoire"><h2>Photographes partenaires</h2>{p.partners.map(q=><a key={q.url} className="text-link partner" href={q.url} rel="noreferrer" target="_blank">{q.name}</a>)}</section>}
+    {p.partners.length>0&&<section className="shell sec partners"><h2>Photographes partenaires</h2>{p.partners.map(q=><a key={q.url} className="text-link partner" href={q.url} rel="noreferrer" target="_blank">{q.name}</a>)}</section>}
     </main>
     <footer><div className="shell">
       <div className="end-links"><a className="brand" href="#accueil"><img width="558" height="128" src="/ave-mariage.svg" alt="Ave Maria'ge, retour à l’accueil"/></a><button onClick={()=>legal.current?.showModal()}>Mentions légales</button><button onClick={()=>privacy.current?.showModal()}>Confidentialité et crédits</button><button className="btn red" onClick={()=>request()}>Me contacter</button></div>

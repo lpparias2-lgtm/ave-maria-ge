@@ -51,7 +51,7 @@ nav a:hover,.end-links>button:not(.btn):hover{color:#8e5c29}
 .dismiss{position:absolute;right:5px;top:5px;padding:5px}
 .sec{padding-block:clamp(72px,7vw,118px)}
 .neumes{width:74px;color:var(--gold);margin:0 auto 13px}
-.formations,.repertoire{text-align:center}
+.formations,.partners{text-align:center}
 .formations{padding-top:clamp(44px,4.1vw,76px)}
 .performers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,2.3vw,42px);text-align:left;margin-top:38px}
 .performer-img{overflow:hidden;position:relative;aspect-ratio:1.45;border-radius:6px;background:#d6b38d}
@@ -70,19 +70,6 @@ nav a:hover,.end-links>button:not(.btn):hover{color:#8e5c29}
 .steps p{color:#f7e9e6;max-width:60ch;margin-top:12px}
 .steps>div+div{margin-top:25px;border-top:1px solid #ffedd92e;padding-top:25px}
 .approach .btn{margin-top:34px}.steps h3{font-size:clamp(1.75rem,2.13vw,2.2rem)}
-.intro{max-width:590px;margin:20px auto 0}
-.moments{margin:32px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.moments button{border:1px solid var(--stroke);padding:9px 22px;border-radius:40px;color:var(--red)}
-.moments button:hover{border-color:var(--red)}
-.moments [aria-pressed=true]{background:var(--red);color:white;border-color:var(--red)}
-.repertoire-detail{max-width:1020px;margin:42px auto 0;display:grid;grid-template-columns:1fr 1.17fr;gap:8%;text-align:left;align-items:start}
-.repertoire-detail h3{font-size:2.4rem;margin-bottom:16px}.repertoire-detail>div:first-child{padding-top:20px}
-.pieces li{display:flex;align-items:center;gap:18px;color:var(--red);border-bottom:1px solid var(--stroke);width:100%;text-align:left;padding:16px 2px}
-.pieces{list-style:none;margin:0;padding:0;border-top:1px solid var(--stroke)}
-.pieces li>svg{color:var(--gold)}
-.pieces span{display:block;font-size:.9375rem;color:var(--body);line-height:1.5}
-.pieces small{font-size:.875rem;display:block}
-.pieces strong{font:400 1.65rem/1.1 var(--serif);color:var(--red);display:block;margin-bottom:4px}
 .faq{background:var(--light)}.faq .halves{gap:7%}.faq .halves>div:first-child p{margin-top:18px}
 .faq-item{border-bottom:1px solid #d5c6b8}.faq-item:first-child{border-top:1px solid #d5c6b8}
 .faq-item button{display:flex;align-items:center;width:100%;justify-content:space-between;gap:15px;text-align:left;font:400 1.09rem/1.45 var(--sans);padding:22px 0;color:var(--ink);letter-spacing:-.01em}
@@ -173,8 +160,6 @@ textarea{display:block;resize:vertical;min-height:84px}
   .steps p{max-width:unset}
   .faq .halves>div:first-child p{margin-top:12px}
   .faq .text-link{margin-top:8px}
-  .repertoire-detail{gap:5%;grid-template-columns:1fr 1.33fr}
-  .moments button{padding:9px 16px}
   .end-links{gap:18px}.end-links .brand{width:175px}
   .file{padding:20px}.file dl div{grid-template-columns:1fr;gap:2px}
 }
@@ -195,12 +180,6 @@ textarea{display:block;resize:vertical;min-height:84px}
   .performers article h3{font-size:2.25rem;margin:19px 0 10px}
   .performers p{max-width:unset}
   .performers .text-link{margin-top:14px}
-  .repertoire-detail{grid-template-columns:1fr;gap:24px;margin-top:26px}
-  .repertoire-detail>div:first-child{padding:0}
-  .repertoire-detail h3{font-size:2rem;margin-bottom:12px}
-  .moments{gap:10px;display:grid;grid-template-columns:1fr 1fr}
-  .moments button{padding:10px 5px}
-  .pieces li{gap:12px}
   .end-links{flex-direction:column;gap:24px}
   .end-links button:not(.btn){margin:auto;order:1}
   .dialog-inner{padding:32px 24px 24px}
