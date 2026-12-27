@@ -2,7 +2,7 @@
 
 <img src="public/ave-mariage.svg" width="300" alt="Ave Maria'ge">
 
-Les couples sélectionnent une formation et des pièces. Le site prépare un e-mail ou permet un appel. Le responsable crée ensuite une fiche dans **Gestion → Nouvelle demande** après avoir recueilli l’accord du couple. Le site ne transmet aucun message automatiquement.
+Les couples peuvent choisir une formation. Le répertoire présente des exemples à titre indicatif. Le site prépare un e-mail ou permet un appel. Le responsable crée ensuite une fiche dans **Gestion → Nouvelle demande** après avoir recueilli l’accord du couple. Le site ne transmet aucun message automatiquement.
 
 ## Développement
 

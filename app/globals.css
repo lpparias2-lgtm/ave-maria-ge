@@ -74,18 +74,15 @@ nav a:hover,.end-links>button:not(.btn):hover{color:#8e5c29}
 .moments{margin:32px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .moments button{border:1px solid var(--stroke);padding:9px 22px;border-radius:40px;color:var(--red)}
 .moments button:hover{border-color:var(--red)}
-.moments [aria-pressed=true],.pieces button[aria-pressed=true] i{background:var(--red);color:white;border-color:var(--red)}
+.moments [aria-pressed=true]{background:var(--red);color:white;border-color:var(--red)}
 .repertoire-detail{max-width:1020px;margin:42px auto 0;display:grid;grid-template-columns:1fr 1.17fr;gap:8%;text-align:left;align-items:start}
 .repertoire-detail h3{font-size:2.4rem;margin-bottom:16px}.repertoire-detail>div:first-child{padding-top:20px}
-.pieces button{display:flex;align-items:center;gap:18px;color:var(--red);border-bottom:1px solid var(--stroke);width:100%;text-align:left;padding:16px 2px}
-.pieces{border-top:1px solid var(--stroke)}
-.pieces button>svg{color:var(--gold)}
+.pieces li{display:flex;align-items:center;gap:18px;color:var(--red);border-bottom:1px solid var(--stroke);width:100%;text-align:left;padding:16px 2px}
+.pieces{list-style:none;margin:0;padding:0;border-top:1px solid var(--stroke)}
+.pieces li>svg{color:var(--gold)}
 .pieces span{display:block;font-size:.9375rem;color:var(--body);line-height:1.5}
 .pieces small{font-size:.875rem;display:block}
 .pieces strong{font:400 1.65rem/1.1 var(--serif);color:var(--red);display:block;margin-bottom:4px}
-.pieces i{width:35px;height:35px;display:grid;place-items:center;border:1px solid var(--stroke);border-radius:50%;margin-left:auto;flex-shrink:0}
-.pieces button:hover i{border-color:var(--red)}
-.send-chosen{margin-top:32px}
 .faq{background:var(--light)}.faq .halves{gap:7%}.faq .halves>div:first-child p{margin-top:18px}
 .faq-item{border-bottom:1px solid #d5c6b8}.faq-item:first-child{border-top:1px solid #d5c6b8}
 .faq-item button{display:flex;align-items:center;width:100%;justify-content:space-between;gap:15px;text-align:left;font:400 1.09rem/1.45 var(--sans);padding:22px 0;color:var(--ink);letter-spacing:-.01em}
@@ -203,7 +200,7 @@ textarea{display:block;resize:vertical;min-height:84px}
   .repertoire-detail h3{font-size:2rem;margin-bottom:12px}
   .moments{gap:10px;display:grid;grid-template-columns:1fr 1fr}
   .moments button{padding:10px 5px}
-  .pieces button{gap:12px}
+  .pieces li{gap:12px}
   .end-links{flex-direction:column;gap:24px}
   .end-links button:not(.btn){margin:auto;order:1}
   .dialog-inner{padding:32px 24px 24px}

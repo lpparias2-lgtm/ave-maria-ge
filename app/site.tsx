@@ -1,6 +1,6 @@
 "use client"
 import {useEffect, useRef, useState} from "react"
-import { Menu, X, CalendarDays, Play, Pause, Plus, Check, Mail, Music2, MessagesSquare, UsersRound, BookOpen, RotateCcw } from "lucide-react"
+import { Menu, X, CalendarDays, Play, Pause, Plus, Mail, Music2, MessagesSquare, UsersRound, BookOpen, RotateCcw } from "lucide-react"
 import {formations,ensembles} from "@/lib/mariages"
 import type {Profile} from "./page"
 
@@ -58,12 +58,12 @@ function Listen(){
 }
 export default function Home({profile:p}:{profile:Profile}){
   const [menu,setMenu]=useState(false)
-  const [moment,setMoment]=useState(0),[pieces,setPieces]=useState<string[]>([])
+  const [moment,setMoment]=useState(0)
   const [choice,setChoice]=useState<string>(ensembles[4])
   const [expanded,setExpanded]=useState(-1)
   const contact=useRef<HTMLDialogElement>(null)
   const legal=useRef<HTMLDialogElement>(null)
-  const body=["Bonjour,","","Nous préparons notre mariage à l’église.","Formation souhaitée : "+choice,"Pièces souhaitées :",...(pieces.length?pieces:["À définir ensemble"]),"","Date et lieu : ","Merci pour votre retour."].join("\r\n")
+  const body=["Bonjour,","","Nous préparons notre mariage à l’église.","Formation souhaitée : "+choice,"","Date et lieu : ","Merci pour votre retour."].join("\r\n")
   const mail="mailto:"+p.email+"?subject="+encodeURIComponent("Mariage • "+choice)+"&body="+encodeURIComponent(body)
   const privacy=useRef<HTMLDialogElement>(null)
   const current=moments[moment]
@@ -116,20 +116,18 @@ export default function Home({profile:p}:{profile:Profile}){
       </div></section>
       <section id="repertoire" className="shell sec repertoire">
         <Neumes/><h2>Au fil de la célébration</h2>
-        <p className="intro">Explorez quelques idées de répertoire à discuter avec votre paroisse. Sélectionnez les pièces à joindre à votre e-mail.</p>
+        <p className="intro">Voici quelques exemples de pièces pour chaque moment de la célébration. Nous préparerons le programme ensemble, en lien avec votre paroisse.</p>
         <div className="moments" role="group" aria-label="Moment de la célébration">
           {moments.map((m,i)=><button key={m.name} aria-pressed={i===moment} onClick={()=>setMoment(i)}>{m.name}</button>)}
         </div>
         <div className="repertoire-detail" aria-live="polite">
           <div><h3>{current.title}</h3><p>{current.intro}</p></div>
-          <div className="pieces">{current.pieces.map(([name,author,instr])=>{
-            const value=current.name+" · "+name+" ("+author+")",included=pieces.includes(value)
-            return <button key={name} onClick={()=>setPieces(prev=>included?prev.filter(p=>p!==value):[...prev,value])} aria-pressed={included} aria-label={(included?"Retirer ":"Ajouter ")+name}>
-              <Music2 size={20} aria-hidden/><span><strong>{name}</strong><span>{author}</span><small>{instr}</small></span><i>{included?<Check size={18}/>:<Plus size={18}/>}</i>
-            </button>
-          })}</div>
+          <ul className="pieces">{current.pieces.map(([name,author,instr])=>(
+            <li key={name}>
+              <Music2 size={20} aria-hidden/><span><strong>{name}</strong><span>{author}</span><small>{instr}</small></span>
+            </li>
+          ))}</ul>
         </div>
-        {pieces.length>0&&<div className="send-chosen"><button className="btn red" onClick={()=>request()}>Me contacter ({pieces.length} {pieces.length>1?"pièces":"pièce"})</button></div>}
       </section>
       <section className="faq sec" id="questions"><div className="shell halves">
         <div><h2>Questions fréquentes</h2><p>Une autre question sur votre célébration ?</p><button className="text-link" onClick={()=>request()}>Écrivez-moi</button></div>
@@ -143,11 +141,10 @@ export default function Home({profile:p}:{profile:Profile}){
     <dialog className="info-dialog" ref={contact} aria-labelledby="contact-title"><div className="dialog-inner">
       <button className="close" aria-label="Fermer" onClick={()=>contact.current?.close()}><X/></button>
       <h2 id="contact-title">Parlons de votre mariage</h2>
-      <p>{choice}</p>{pieces.length>0&&<ul>{pieces.map(x=><li key={x}>{x}</li>)}</ul>}
+      <p>{choice}</p>
       {p.email&&<p><a className="text-link" href={mail}>{p.email}</a></p>}
       {p.phone&&<p><a className="text-link" href={"tel:"+p.phone.replace(/[^+0-9]/g,"")}>{p.phone}</a></p>}
       {!p.phone&&!p.email&&<p>Les coordonnées seront disponibles à l’ouverture du service.</p>}
-      <button className="btn red" style={{marginTop:20}} onClick={()=>{contact.current?.close();document.getElementById("repertoire")?.scrollIntoView()}}>Choisir les pièces</button>
     </div></dialog>
     <dialog className="info-dialog" ref={legal} aria-labelledby="legal-title"><div className="dialog-inner">
       <button className="close" aria-label="Fermer" onClick={()=>legal.current?.close()}><X/></button>
@@ -160,7 +157,7 @@ export default function Home({profile:p}:{profile:Profile}){
     </div></dialog>
     <dialog className="info-dialog" ref={privacy} aria-labelledby="infos"><div className="dialog-inner">
       <button className="close" aria-label="Fermer" onClick={()=>privacy.current?.close()}><X/></button>
-      <h2 id="infos">Confidentialité et crédits</h2><p>{p.publisher||"Le responsable d’Ave Maria'ge"} conserve vos coordonnées et les informations nécessaires pour répondre à votre demande et organiser la prestation. Votre sélection reste dans votre navigateur jusqu’à l’envoi de votre e-mail. Seul le responsable saisit ensuite une fiche dans la base Cloudflare D1.</p>
+      <h2 id="infos">Confidentialité et crédits</h2><p>{p.publisher||"Le responsable d’Ave Maria'ge"} conserve vos coordonnées et les informations nécessaires pour répondre à votre demande et organiser la prestation. Le site indique la formation souhaitée dans le brouillon de votre e-mail. Vous décidez de son envoi. Seul le responsable saisit ensuite une fiche dans la base Cloudflare D1.</p>
       <p>Durée de conservation — {p.retention||"Les fiches de demande et échanges sont conservés au maximum douze mois après le dernier échange ou la prestation, puis supprimés."}</p>
       <p>Pour consulter, rectifier ou faire effacer vos données, écrivez depuis l’adresse utilisée lors du premier contact {p.email?<a href={"mailto:"+p.email+"?subject=Effacement%20des%20donn%C3%A9es"}>à {p.email}</a>:"à l’éditeur du site"}. Indiquez la date du mariage pour identifier votre dossier.</p>
       <p>Le prélude pour orgue et les images sans crédit sont des illustrations générées par IA.</p>
